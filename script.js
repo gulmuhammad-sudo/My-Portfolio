@@ -22,6 +22,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Setup form submission
     if (contactForm) {
         contactForm.addEventListener('submit', handleFormSubmit);
+        
+        // FormSubmit needs a full URL to redirect back to this site
+        const nextField = contactForm.querySelector('input[name="_next"]');
+        if (nextField) nextField.value = new URL('Thankyou.html', window.location.href).href;
     }
     
     // Setup keyboard shortcuts
@@ -147,8 +151,15 @@ function handleFormSubmit(e) {
             _template: "table"
         })
     })
-    .then(response => response.json())
-    .then(data => {
+    .then(async response => {
+        // FormSubmit reports rejections in the body as success: "false"
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || String(data.success) !== 'true') {
+            console.error('FormSubmit rejected the message:', response.status, data.message);
+            showToast('Message not sent. Please try again or email me directly.');
+            return;
+        }
+        
         // Show success message
         showToast('Message sent successfully! Redirecting...');
         
@@ -158,31 +169,10 @@ function handleFormSubmit(e) {
         }, 1500);
     })
     .catch(error => {
-        // Show error message
-        showToast('Failed to send message. Please try again.');
+        // The request itself failed (e.g. blocked), so submit the form normally
         console.error('Error:', error);
-        
-        // Fallback: Open in new tab as backup
-        setTimeout(() => {
-            contactForm.setAttribute('action', 'https://formsubmit.co/ae652aa6e8a2d1fd88fbcf16fbca4bb4');
-            contactForm.setAttribute('method', 'POST');
-            contactForm.setAttribute('target', '_blank');
-            
-            // Add hidden fields for fallback
-            const subjectField = document.createElement('input');
-            subjectField.type = 'hidden';
-            subjectField.name = '_subject';
-            subjectField.value = "New message from Gul Muhammad's Portfolio";
-            contactForm.appendChild(subjectField);
-            
-            const templateField = document.createElement('input');
-            templateField.type = 'hidden';
-            templateField.name = '_template';
-            templateField.value = "table";
-            contactForm.appendChild(templateField);
-            
-            contactForm.submit();
-        }, 2000);
+        showToast('Connection problem. Trying another way...');
+        setTimeout(() => contactForm.submit(), 2000);
     })
     .finally(() => {
         // Reset button state after a delay

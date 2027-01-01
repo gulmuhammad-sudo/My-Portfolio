@@ -86,9 +86,11 @@ My-Portfolio/
 │
 ├── index.html          # Main portfolio page
 ├── style.css           # Main stylesheet & responsive design
-├── scripts.js          # JavaScript & interactive functionality
-│
-└── Thank You.html      # Thank-you page
+├── script.js           # JavaScript & interactive functionality
+├── Thankyou.html       # Thank-you page
+├── reports/            # Project reports (PDF)
+├── README.md           # Project documentation
+└── LICENSE             # License
 ```
 
 ---
@@ -98,7 +100,7 @@ My-Portfolio/
 ### 1️⃣ Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/My-Portfolio.git
+git clone https://github.com/gulmuhammad-sudo/My-Portfolio.git
 ```
 
 ### 2️⃣ Navigate to the Project
